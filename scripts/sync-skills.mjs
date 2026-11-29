@@ -16,7 +16,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,12 +88,48 @@ function main() {
       process.exit(1);
     }
     const prev = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+
+    // Version + count is only a cheap first gate. The CLI can ship corrected
+    // skill text under an unchanged version string, and comparing the number
+    // alone reports "up to date" for a package whose files have drifted.
+    // Compare every file so a wording fix in the binary actually surfaces.
     if (prev.larkCliVersion !== version || prev.skillCount !== kept.length) {
       console.error(
         `stale: manifest is ${prev.larkCliVersion}/${prev.skillCount}, local lark-cli is ${version}/${kept.length}`,
       );
       process.exit(1);
     }
+
+    const staleFiles = [];
+    for (const name of kept) {
+      for (const rel of walk(name)) {
+        const dest = join(SKILLS_DIR, rel);
+        const expected = rewriteLinks(larkRead(rel));
+        if (!existsSync(dest)) {
+          staleFiles.push(`missing: ${rel}`);
+          continue;
+        }
+        if (readFileSync(dest, 'utf8') !== expected) staleFiles.push(`differs: ${rel}`);
+      }
+    }
+
+    // Files the binary no longer ships must not linger in the package.
+    const shipped = new Set(kept);
+    if (existsSync(SKILLS_DIR)) {
+      for (const entry of readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+        if (entry.isDirectory() && !entry.name.startsWith('.') && !shipped.has(entry.name)) {
+          staleFiles.push(`orphan: ${entry.name}/`);
+        }
+      }
+    }
+
+    if (staleFiles.length > 0) {
+      console.error(`stale: ${staleFiles.length} file(s) differ from the installed lark-cli:`);
+      for (const f of staleFiles.slice(0, 20)) console.error(`  ${f}`);
+      if (staleFiles.length > 20) console.error(`  ... and ${staleFiles.length - 20} more`);
+      process.exit(1);
+    }
+
     console.log('up to date');
     return;
   }

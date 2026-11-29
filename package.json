@@ -1,6 +1,6 @@
 {
   "name": "dsh-lark-cli-skills",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Agent skills for the Lark/Feishu CLI (lark-cli), packaged as a DeepSeek Harness plugin bundle. Mirrors the complete skill tree embedded in the lark-cli binary — all 25 skills, nothing excluded — covering Messenger, docs, sheets, base, calendar, drive, task, wiki, approval, mail, slides, meetings, minutes and more. Cross-skill links resolve as shipped upstream. Requires lark-cli to be installed separately.",
   "type": "module",
   "main": "lib/index.js",
