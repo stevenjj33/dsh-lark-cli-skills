@@ -1,7 +1,7 @@
 {
-  "larkCliVersion": "lark-cli version 1.0.100",
+  "larkCliVersion": "lark-cli version 1.0.101",
   "skillCount": 25,
-  "fileCount": 470,
+  "fileCount": 473,
   "excluded": [],
   "skills": [
     {
@@ -10,7 +10,7 @@
     },
     {
       "name": "lark-apps",
-      "files": 33
+      "files": 37
     },
     {
       "name": "lark-attendance",
@@ -30,7 +30,7 @@
     },
     {
       "name": "lark-doc",
-      "files": 16
+      "files": 15
     },
     {
       "name": "lark-drive",
@@ -54,7 +54,7 @@
     },
     {
       "name": "lark-meeting",
-      "files": 30
+      "files": 29
     },
     {
       "name": "lark-note",
@@ -62,7 +62,7 @@
     },
     {
       "name": "lark-okr",
-      "files": 26
+      "files": 27
     },
     {
       "name": "lark-openapi-explorer",
